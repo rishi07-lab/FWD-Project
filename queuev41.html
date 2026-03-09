@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QueuePass – Smart Ticket Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F8F5F0; --white:#fff; --parch:#F2ECE3; --border:#E4D9CC;
+  --gold:#C9913A; --gold-lt:#F0D898; --gold-dk:#A5721E;
+  --rose:#D4847A; --rose-lt:#FAECEA;
+  --teal:#5BA8A0; --teal-lt:#E6F4F3;
+  --sky:#5A95C8;  --sky-lt:#E8F2FB;
+  --sage:#6EA87A; --sage-lt:#EAF4EC;
+  --lav:#8E7BB5;  --lav-lt:#F0EDF8;
+  --text:#1E1812; --mid:#5C5040; --soft:#9A8A78;
+  --sh:0 4px 28px rgba(60,40,20,.09);
+  --sh2:0 16px 52px rgba(60,40,20,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;}
+.page.active{display:block;}
+#login-page.active{display:flex;min-height:100vh;align-items:center;justify-content:center;}
+#select-page.active,#cat-page.active,#booking-page.active,#confirm-page.active{display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── LOGIN ── */
+#login-page{
+  background:linear-gradient(145deg,#F8F5F0,#EDE4D6,#E4D6C4);
+  position:relative; overflow:hidden;
+}
+#login-page::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,145,58,.14) 0%,transparent 65%);top:-180px;right:-150px;}
+#login-page::after{content:'';position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,168,160,.12) 0%,transparent 65%);bottom:-130px;left:-120px;}
+
+.login-wrap{
+  display:flex;border-radius:28px;overflow:hidden;
+  box-shadow:var(--sh2);width:840px;max-width:96vw;z-index:1;
+  animation:rise .65s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.97);}to{opacity:1;transform:none;}}
+
+.login-panel{flex:1;background:var(--white);padding:52px 44px;}
+.login-art{
+  width:300px;flex-shrink:0;
+  background:linear-gradient(160deg,var(--gold) 0%,#B87820 55%,#8A5C10 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:44px 32px;position:relative;overflow:hidden;
+}
+.login-art::before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;
+  background:rgba(255,255,255,.08);top:-70px;right:-70px;}
+.login-art::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.06);bottom:-50px;left:-50px;}
+
+.art-emoji{font-size:60px;margin-bottom:18px;position:relative;z-index:1;}
+.art-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:#fff;text-align:center;
+  margin-bottom:10px;line-height:1.35;position:relative;z-index:1;}
+.art-sub{font-size:13px;color:rgba(255,255,255,.72);text-align:center;line-height:1.7;position:relative;z-index:1;}
+.art-dots{display:flex;gap:8px;margin-top:26px;position:relative;z-index:1;}
+.art-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);}
+.art-dots span:first-child{width:24px;border-radius:4px;background:rgba(255,255,255,.9);}
+
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:34px;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--text);}
+.login-h{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text);margin-bottom:5px;}
+.login-sub{font-size:14px;color:var(--soft);margin-bottom:30px;}
+
+.fld{margin-bottom:18px;}
+.fld label{display:block;font-size:11px;font-weight:700;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--soft);margin-bottom:7px;}
+.fld input{width:100%;padding:13px 16px;background:var(--parch);border:1.5px solid var(--border);
+  border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;color:var(--text);outline:none;transition:all .2s;}
+.fld input:focus{background:#fff;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,145,58,.14);}
+.fld input::placeholder{color:var(--soft);}
+.login-note{text-align:center;margin-top:20px;font-size:13px;color:var(--soft);}
+.login-note a{color:var(--gold-dk);text-decoration:none;font-weight:600;}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Nunito',sans-serif;cursor:pointer;border:none;transition:all .2s;font-weight:700;border-radius:12px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dk));color:#fff;
+  padding:14px 28px;font-size:14px;box-shadow:0 4px 16px rgba(160,100,20,.28);}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(160,100,20,.36);}
+.btn-gold:active{transform:none;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--mid);padding:10px 18px;font-size:13px;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold-dk);background:#FDF8EE;}
+
+/* ── NAV ── */
+.app-nav{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 40px;height:60px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.nav-brand{display:flex;align-items:center;gap:9px;
+  font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--text);}
+.nav-brand .brand-icon{width:32px;height:32px;font-size:15px;border-radius:9px;}
+.nav-r{display:flex;align-items:center;gap:12px;}
+.nav-user{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mid);font-weight:600;}
+.avatar{width:32px;height:32px;background:linear-gradient(135deg,var(--teal),#3A8880);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#fff;font-weight:700;}
+
+/* ── STEPS ── */
+.steps{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 40px;height:46px;display:flex;align-items:center;flex-shrink:0;
+}
+.step{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+  color:var(--soft);padding-right:18px;}
+.step:not(:last-child)::after{content:'›';margin-left:14px;color:var(--border);font-size:17px;}
+.step-n{width:20px;height:20px;border-radius:50%;background:var(--border);
+  color:var(--soft);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.step.active{color:var(--gold-dk);}
+.step.active .step-n{background:var(--gold);color:#fff;}
+.step.done{color:var(--sage);}
+.step.done .step-n{background:var(--sage);color:#fff;}
+
+/* ── INNER ── */
+.inner{flex:1;padding:36px 40px;max-width:1120px;margin:0 auto;width:100%;}
+.pg-h{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--text);margin-bottom:5px;}
+.pg-s{font-size:13px;color:var(--soft);margin-bottom:28px;}
+
+/* ── TYPE GRID ── */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.type-card{
+  background:var(--white);border:2px solid var(--border);border-radius:20px;
+  padding:28px 20px;cursor:pointer;transition:all .22s;text-align:center;position:relative;
+}
+.type-card:hover{transform:translateY(-3px);box-shadow:var(--sh);}
+.type-card.sel{border-width:2.5px;}
+.type-card[data-t="movie"]:hover,.type-card[data-t="movie"].sel{border-color:var(--rose);}
+.type-card[data-t="movie"].sel{background:var(--rose-lt);}
+.type-card[data-t="bus"]:hover,.type-card[data-t="bus"].sel{border-color:var(--teal);}
+.type-card[data-t="bus"].sel{background:var(--teal-lt);}
+.type-card[data-t="train"]:hover,.type-card[data-t="train"].sel{border-color:var(--sky);}
+.type-card[data-t="train"].sel{background:var(--sky-lt);}
+.type-card[data-t="concert"]:hover,.type-card[data-t="concert"].sel{border-color:var(--gold);}
+.type-card[data-t="concert"].sel{background:#FDF8EE;}
+.type-card[data-t="sports"]:hover,.type-card[data-t="sports"].sel{border-color:var(--sage);}
+.type-card[data-t="sports"].sel{background:var(--sage-lt);}
+.type-card[data-t="ferry"]:hover,.type-card[data-t="ferry"].sel{border-color:var(--lav);}
+.type-card[data-t="ferry"].sel{background:var(--lav-lt);}
+.tc-chk{
+  position:absolute;top:12px;right:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--gold);color:#fff;
+  font-size:12px;display:none;align-items:center;justify-content:center;
+}
+.type-card.sel .tc-chk{display:flex;}
+.tc-emoji{font-size:40px;margin-bottom:11px;display:block;}
+.tc-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text);margin-bottom:4px;}
+.tc-desc{font-size:12px;color:var(--soft);line-height:1.5;}
+
+/* ── CATALOGUE ── */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.fpill{
+  padding:6px 16px;border-radius:30px;border:1.5px solid var(--border);
+  background:var(--white);font-size:12px;font-weight:700;color:var(--mid);cursor:pointer;transition:all .18s;
+}
+.fpill.on,.fpill:hover{border-color:var(--gold);color:var(--gold-dk);}
+.fpill.on{background:var(--gold);color:#fff;border-color:var(--gold);}
+
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;}
+
+.ccard{
+  background:var(--white);border:2px solid var(--border);border-radius:18px;
+  overflow:hidden;cursor:pointer;transition:all .22s;position:relative;
+}
+.ccard:hover{transform:translateY(-4px);box-shadow:var(--sh2);}
+.ccard.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,145,58,.2),var(--sh2);}
+.ccard-badge{
+  position:absolute;top:10px;right:10px;
+  background:var(--gold);color:#fff;border-radius:50%;
+  width:26px;height:26px;display:none;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+.ccard.on .ccard-badge{display:flex;}
+
+.ccard-poster{
+  width:100%;height:150px;display:flex;align-items:center;
+  justify-content:center;font-size:60px;
+}
+.p-movie{background:linear-gradient(150deg,#FAECEA,#F5C8C0);}
+.p-bus{background:linear-gradient(150deg,#E6F4F3,#B8E0DC);}
+.p-train{background:linear-gradient(150deg,#E8F2FB,#B8D4F0);}
+.p-concert{background:linear-gradient(150deg,#FDF8EE,#F0D898);}
+.p-sports{background:linear-gradient(150deg,#EAF4EC,#B8DAC0);}
+.p-ferry{background:linear-gradient(150deg,#F0EDF8,#D4C8F0);}
+
+.ccard-body{padding:13px 15px 15px;}
+.ccard-title{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text);margin-bottom:3px;line-height:1.3;}
+.ccard-meta{font-size:11px;color:var(--soft);margin-bottom:7px;}
+.ccard-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.ctag{background:var(--parch);border-radius:5px;padding:2px 8px;font-size:10px;color:var(--soft);font-weight:600;}
+.crating{background:#FDF8EE;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;color:var(--gold-dk);}
+.cbadge{border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;}
+.b-avail{background:#EAF4EC;color:#3A7A45;}
+.b-fast{background:#FAECEA;color:#A03030;}
+.b-pop{background:#FDF8EE;color:var(--gold-dk);}
+
+.slot-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.slot{
+  padding:4px 11px;border-radius:7px;border:1.5px solid var(--border);
+  background:var(--parch);font-size:11px;font-weight:700;color:var(--mid);
+  cursor:pointer;transition:all .16s;
+}
+.slot:hover{border-color:var(--gold);color:var(--gold-dk);}
+.slot.on{background:var(--gold);border-color:var(--gold);color:#fff;}
+
+.cat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;}
+.hint{font-size:13px;color:var(--soft);font-style:italic;transition:all .2s;}
+.hint.chosen{color:var(--gold-dk);font-weight:700;font-style:normal;}
+
+/* ── BOOKING FORM ── */
+.book-layout{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;}
+
+.form-card{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:32px;box-shadow:var(--sh);}
+.fs-head{
+  font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text);
+  margin-bottom:20px;padding-bottom:13px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:9px;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.ff{margin-bottom:17px;}
+.ff label{
+  display:block;font-size:11px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--soft);margin-bottom:6px;
+}
+.ff input,.ff select{
+  width:100%;padding:12px 14px;background:var(--parch);
+  border:1.5px solid var(--border);border-radius:11px;
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:all .2s;-webkit-appearance:none;appearance:none;
+}
+.ff input:focus,.ff select:focus{
+  background:#fff;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,145,58,.12);
+}
+.ff select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A8A78' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+.ff input[readonly]{color:var(--mid);cursor:default;}
+.form-actions{display:flex;gap:10px;margin-top:8px;}
+
+/* sel strip */
+.sel-strip{
+  border-radius:12px;padding:13px 16px;
+  display:flex;align-items:center;gap:13px;margin-bottom:20px;
+}
+.ss-movie{background:var(--rose-lt);border:1.5px solid #ECC8C2;}
+.ss-bus{background:var(--teal-lt);border:1.5px solid #A8D8D4;}
+.ss-train{background:var(--sky-lt);border:1.5px solid #A8C8E8;}
+.ss-concert{background:#FDF8EE;border:1.5px solid #F0D898;}
+.ss-sports{background:var(--sage-lt);border:1.5px solid #A8D0B0;}
+.ss-ferry{background:var(--lav-lt);border:1.5px solid #C8B8E8;}
+.ss-emoji{font-size:34px;}
+.ss-title{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text);margin-bottom:2px;}
+.ss-sub{font-size:12px;color:var(--soft);}
+.chg-btn{
+  margin-left:auto;background:var(--white);border:1.5px solid var(--border);
+  border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;
+  color:var(--mid);cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.chg-btn:hover{border-color:var(--gold);color:var(--gold-dk);}
+
+/* summary */
+.sum-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:20px;overflow:hidden;box-shadow:var(--sh);
+  position:sticky;top:110px;
+}
+.sum-hdr{padding:20px 24px;background:linear-gradient(135deg,var(--gold),var(--gold-dk));}
+.sum-ico{font-size:28px;margin-bottom:7px;}
+.sum-ttl{font-family:'Cormorant Garamond',serif;font-size:19px;color:#fff;}
+.sum-sb{font-size:12px;color:rgba(255,255,255,.7);margin-top:3px;}
+.sum-body{padding:20px 24px;}
+.sum-row{display:flex;justify-content:space-between;align-items:flex-start;
+  padding:10px 0;border-bottom:1px solid var(--border);}
+.sum-row:last-child{border-bottom:none;}
+.sum-k{color:var(--soft);font-size:12px;font-weight:600;}
+.sum-v{color:var(--text);font-weight:700;font-size:13px;text-align:right;}
+.q-preview{
+  margin:16px 24px 20px;background:var(--sky-lt);
+  border:1.5px solid #C0D8F0;border-radius:12px;padding:14px;text-align:center;
+}
+.qp-num{font-family:'Cormorant Garamond',serif;font-size:40px;color:var(--sky);line-height:1;}
+.qp-lbl{font-size:11px;color:var(--sky);font-weight:700;letter-spacing:.7px;text-transform:uppercase;margin-top:4px;}
+
+/* ── CONFIRM ── */
+.confirm-inner{flex:1;padding:36px 40px;max-width:880px;margin:0 auto;width:100%;}
+.confirm-hero{text-align:center;margin-bottom:36px;}
+.c-tick{
+  width:68px;height:68px;background:linear-gradient(135deg,var(--sage),#3A8848);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin:0 auto 16px;box-shadow:0 8px 24px rgba(70,150,80,.24);
+}
+.c-title{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--text);margin-bottom:6px;}
+.c-sub{font-size:14px;color:var(--soft);}
+
+.ref-strip{
+  background:var(--parch);border:1.5px dashed var(--border);border-radius:15px;
+  padding:16px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;
+}
+.ref-lbl{font-size:11px;color:var(--soft);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.ref-code{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--gold-dk);letter-spacing:2px;}
+.ref-copy{background:var(--gold-lt);color:var(--gold-dk);border:none;border-radius:7px;
+  padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* ticket */
+.tkt{background:var(--white);border:1.5px solid var(--border);border-radius:20px;
+  overflow:hidden;box-shadow:var(--sh2);margin-bottom:22px;}
+.tkt-top{
+  padding:26px 30px 22px;
+  background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+}
+.tkt-icon{font-size:44px;flex-shrink:0;}
+.tkt-info{flex:1;}
+.tkt-type{font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;
+  color:rgba(50,30,0,.5);margin-bottom:3px;}
+.tkt-name{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--text);margin-bottom:2px;}
+.tkt-sub{font-size:13px;color:var(--mid);}
+.tkt-status{
+  background:rgba(255,255,255,.55);border:1.5px solid rgba(255,255,255,.8);
+  border-radius:30px;padding:6px 15px;font-size:12px;font-weight:700;color:var(--mid);white-space:nowrap;
+}
+.perf{height:26px;display:flex;align-items:center;padding:0 16px;background:var(--white);}
+.pc{width:22px;height:22px;background:var(--bg);border:1.5px solid var(--border);border-radius:50%;flex-shrink:0;}
+.pd{flex:1;border-top:2px dashed var(--border);margin:0 9px;}
+.tkt-grid{display:grid;grid-template-columns:repeat(4,1fr);}
+.tf{padding:18px 22px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.tf:nth-child(4n){border-right:none;}
+.tf:nth-last-child(-n+4){border-bottom:none;}
+.tf-l{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--soft);margin-bottom:5px;}
+.tf-v{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;}
+.tf-v.acc{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold-dk);}
+
+/* collect + queue */
+.cq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.c-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--sh);}
+.cc-t{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+  color:var(--soft);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.cc-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.ic-a{background:#FDF0D8;}.ic-b{background:#E8F2FC;}
+.cc-loc{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--text);margin-bottom:4px;}
+.cc-det{font-size:12px;color:var(--mid);margin-bottom:2px;}
+.cc-win{
+  display:inline-flex;align-items:center;gap:5px;background:#FDF5E6;
+  border:1px solid var(--gold-lt);border-radius:7px;
+  padding:4px 10px;font-size:11px;color:var(--gold-dk);font-weight:700;margin-top:9px;
+}
+
+.q-inner{display:flex;align-items:center;gap:15px;}
+.q-circle{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--sky-lt),#C4DCEF);
+  border:3px solid var(--sky);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex-shrink:0;
+}
+.q-big{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--sky);line-height:1;}
+.q-ltr{font-size:9px;color:var(--sky);font-weight:700;letter-spacing:.4px;}
+.q-det{flex:1;}
+.qd-t{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.qd-s{font-size:12px;color:var(--soft);line-height:1.6;}
+.q-ahead{background:var(--sky);color:#fff;border-radius:10px;padding:10px 14px;text-align:center;flex-shrink:0;}
+.qa-n{font-family:'Cormorant Garamond',serif;font-size:24px;display:block;line-height:1;}
+.qa-l{font-size:10px;opacity:.8;letter-spacing:.4px;margin-top:2px;}
+
+/* timer */
+.timer-card{
+  background:linear-gradient(135deg,#FDF8EE,#F7EEDD);border:1.5px solid #F0DFB5;
+  border-radius:16px;padding:24px 28px;display:flex;align-items:center;
+  justify-content:space-between;gap:22px;margin-bottom:20px;
+}
+.t-h{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--soft);margin-bottom:12px;}
+.t-digits{display:flex;align-items:center;gap:9px;}
+.t-u{text-align:center;}
+.t-n{
+  font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--gold-dk);
+  line-height:1;display:block;min-width:52px;background:var(--white);
+  border-radius:10px;padding:4px 9px;box-shadow:0 2px 8px rgba(160,100,20,.11);
+}
+.t-l{font-size:10px;color:var(--soft);letter-spacing:.5px;text-transform:uppercase;margin-top:5px;}
+.t-sep{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold-lt);margin-bottom:14px;}
+.tp-wrap{background:#F0DFB5;border-radius:99px;height:5px;margin-top:12px;overflow:hidden;}
+.tp-bar{height:100%;background:linear-gradient(90deg,var(--gold-lt),var(--gold));
+  border-radius:99px;width:100%;transition:width 1s linear;}
+.t-note{max-width:210px;font-size:13px;color:var(--mid);line-height:1.7;
+  padding-left:20px;border-left:1px solid #F0DFB5;}
+.t-note strong{color:var(--gold-dk);}
+
+.status-strip{
+  background:linear-gradient(135deg,#E8F5E4,#D8EED4);border:1.5px solid #B8D8B0;
+  border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:11px;
+}
+.pdot{width:10px;height:10px;background:#5EA855;border-radius:50%;flex-shrink:0;animation:pls 2s infinite;}
+@keyframes pls{0%,100%{box-shadow:0 0 0 3px rgba(80,170,70,.2);}50%{box-shadow:0 0 0 7px rgba(80,170,70,.07);}}
+.ss-txt{font-size:14px;color:#3A7A35;font-weight:600;}
+.ss-txt strong{color:#256020;}
+.confirm-actions{display:flex;gap:11px;margin-top:24px;}
+
+@media(max-width:860px){
+  .login-wrap{flex-direction:column;width:96vw;}
+  .login-art{width:100%;padding:32px;}
+  .type-grid,.cat-grid{grid-template-columns:repeat(2,1fr);}
+  .book-layout,.cq-grid{grid-template-columns:1fr;}
+  .tkt-grid{grid-template-columns:repeat(2,1fr);}
+  .timer-card{flex-direction:column;}
+  .t-note{border-left:none;border-top:1px solid #F0DFB5;padding-left:0;padding-top:14px;max-width:none;}
+  .inner,.confirm-inner{padding:22px 18px;}
+  .app-nav,.steps{padding:0 18px;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-page" class="page active">
+  <div class="login-wrap">
+    <div class="login-panel">
+      <div class="brand"><div class="brand-icon">🎫</div><span class="brand-name">QueuePass</span></div>
+      <div class="login-h">Welcome back</div>
+      <div class="login-sub">Sign in to browse the full ticket catalogue</div>
+      <div class="fld">
+        <label>Email Address</label>
+        <input type="email" id="li-email" placeholder="you@example.com" value="jane.doe@example.com"/>
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <input type="password" id="li-pass" placeholder="••••••••" value="password"/>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:6px;" onclick="doLogin()">Continue to Booking →</button>
+      <div class="login-note">New here? <a href="#">Create account</a> &nbsp;·&nbsp; <a href="#">Forgot password?</a></div>
+    </div>
+    <div class="login-art">
+      <div class="art-emoji">🎟️</div>
+      <div class="art-title">Browse. Pick. Queue. Collect.</div>
+      <div class="art-sub">Every ticket category has a full catalogue — just pick what you want and your queue slot is instantly reserved.</div>
+      <div class="art-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SELECT TYPE ══════════ -->
+<div id="select-page" class="page">
+  <nav class="app-nav">
+    <div class="nav-brand"><div class="brand-icon">🎫</div>QueuePass</div>
+    <div class="nav-r">
+      <div class="nav-user"><div class="avatar" id="av1">JD</div><span id="nm1">Jane Doe</span></div>
+      <button class="btn btn-outline" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="steps">
+    <div class="step active"><div class="step-n">1</div>Category</div>
+    <div class="step"><div class="step-n">2</div>Browse</div>
+    <div class="step"><div class="step-n">3</div>Book</div>
+    <div class="step"><div class="step-n">4</div>Confirmation</div>
+  </div>
+  <div class="inner">
+    <div class="pg-h">What would you like to book?</div>
+    <div class="pg-s">Every category has a full browsable catalogue — pick your exact option before booking.</div>
+    <div class="type-grid">
+      <div class="type-card" data-t="movie" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">🎬</span>
+        <div class="tc-name">Movie Ticket</div>
+        <div class="tc-desc">Browse now-showing films, halls & showtimes</div>
+      </div>
+      <div class="type-card" data-t="bus" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">🚌</span>
+        <div class="tc-name">Bus Ticket</div>
+        <div class="tc-desc">Browse routes, operators & departure times</div>
+      </div>
+      <div class="type-card" data-t="train" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">🚆</span>
+        <div class="tc-name">Train Ticket</div>
+        <div class="tc-desc">Browse trains, classes & schedules</div>
+      </div>
+      <div class="type-card" data-t="concert" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">🎵</span>
+        <div class="tc-name">Concert / Event</div>
+        <div class="tc-desc">Browse upcoming live shows & events</div>
+      </div>
+      <div class="type-card" data-t="sports" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">🏟️</span>
+        <div class="tc-name">Sports Match</div>
+        <div class="tc-desc">Browse upcoming matches & stadiums</div>
+      </div>
+      <div class="type-card" data-t="ferry" onclick="selType(this)">
+        <div class="tc-chk">✓</div><span class="tc-emoji">⛴️</span>
+        <div class="tc-name">Ferry / Cruise</div>
+        <div class="tc-desc">Browse routes, piers & sailing times</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-gold" onclick="goToCat()">Browse Catalogue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CATALOGUE ══════════ -->
+<div id="cat-page" class="page">
+  <nav class="app-nav">
+    <div class="nav-brand"><div class="brand-icon">🎫</div>QueuePass</div>
+    <div class="nav-r">
+      <div class="nav-user"><div class="avatar" id="av2">JD</div><span id="nm2">Jane Doe</span></div>
+      <button class="btn btn-outline" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="steps">
+    <div class="step done"><div class="step-n">✓</div>Category</div>
+    <div class="step active"><div class="step-n">2</div>Browse</div>
+    <div class="step"><div class="step-n">3</div>Book</div>
+    <div class="step"><div class="step-n">4</div>Confirmation</div>
+  </div>
+  <div class="inner">
+    <div class="pg-h" id="cat-title">Browse</div>
+    <div class="pg-s" id="cat-sub">Select an option then pick a time slot.</div>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="cat-actions">
+      <button class="btn btn-outline" onclick="goto('select-page')" style="padding:11px 20px;">← Back</button>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="hint" id="sel-hint">Select an option to continue</span>
+        <button class="btn btn-gold" onclick="goToBook()">Continue to Booking →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ BOOKING FORM ══════════ -->
+<div id="booking-page" class="page">
+  <nav class="app-nav">
+    <div class="nav-brand"><div class="brand-icon">🎫</div>QueuePass</div>
+    <div class="nav-r">
+      <div class="nav-user"><div class="avatar" id="av3">JD</div><span id="nm3">Jane Doe</span></div>
+      <button class="btn btn-outline" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="steps">
+    <div class="step done"><div class="step-n">✓</div>Category</div>
+    <div class="step done"><div class="step-n">✓</div>Browse</div>
+    <div class="step active"><div class="step-n">3</div>Book</div>
+    <div class="step"><div class="step-n">4</div>Confirmation</div>
+  </div>
+  <div class="inner">
+    <div class="pg-h">Complete Your Booking</div>
+    <div class="pg-s">Review your selection and fill in your details.</div>
+    <div class="book-layout">
+      <div>
+        <div class="form-card">
+          <div id="sel-strip"></div>
+          <div class="fs-head">👤 Passenger Details</div>
+          <div class="form-row">
+            <div class="ff"><label>First Name</label><input type="text" id="f-first" placeholder="Jane"/></div>
+            <div class="ff"><label>Last Name</label><input type="text" id="f-last" placeholder="Doe"/></div>
+          </div>
+          <div class="ff"><label>Email</label><input type="email" id="f-email" placeholder="jane@example.com"/></div>
+          <div class="ff"><label>Phone</label><input type="tel" id="f-phone" placeholder="+91 98765 43210"/></div>
+          <div class="fs-head" style="margin-top:4px;"><span id="bk-ev-ico">📋</span> <span id="bk-ev-lbl">Selection Details</span></div>
+          <div id="extra-fields"></div>
+          <div class="form-row">
+            <div class="ff"><label>Date</label><input type="date" id="f-date"/></div>
+            <div class="ff"><label>No. of Tickets</label>
+              <select id="f-qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="goto('cat-page')" style="padding:12px 20px;">← Back</button>
+            <button class="btn btn-gold" style="flex:1;" onclick="submitBooking()">Confirm &amp; Join Queue →</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sum-card">
+          <div class="sum-hdr">
+            <div class="sum-ico" id="sum-ico">🎟️</div>
+            <div class="sum-ttl" id="sum-ttl">Your Booking</div>
+            <div class="sum-sb" id="sum-sb">QueuePass</div>
+          </div>
+          <div class="sum-body">
+            <div class="sum-row"><span class="sum-k">Collection Point</span><span class="sum-v" id="sum-col">—</span></div>
+            <div class="sum-row"><span class="sum-k">Collection Window</span><span class="sum-v" id="sum-win">—</span></div>
+            <div class="sum-row"><span class="sum-k">Time Limit</span><span class="sum-v" id="sum-lim">—</span></div>
+            <div class="sum-row"><span class="sum-k">Queue Counter</span><span class="sum-v" id="sum-ctr">—</span></div>
+          </div>
+          <div class="q-preview">
+            <div class="qp-num" id="sum-qnum">#—</div>
+            <div class="qp-lbl">Your Queue Number</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CONFIRMATION ══════════ -->
+<div id="confirm-page" class="page">
+  <nav class="app-nav">
+    <div class="nav-brand"><div class="brand-icon">🎫</div>QueuePass</div>
+    <div class="nav-r">
+      <div class="nav-user"><div class="avatar" id="av4">JD</div><span id="nm4">Jane Doe</span></div>
+      <button class="btn btn-outline" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="steps">
+    <div class="step done"><div class="step-n">✓</div>Category</div>
+    <div class="step done"><div class="step-n">✓</div>Browse</div>
+    <div class="step done"><div class="step-n">✓</div>Book</div>
+    <div class="step active"><div class="step-n">4</div>Confirmation</div>
+  </div>
+  <div class="confirm-inner">
+    <div class="confirm-hero">
+      <div class="c-tick">✓</div>
+      <div class="c-title">Booking Confirmed!</div>
+      <div class="c-sub">Your queue slot is reserved. Collect your ticket at the counter below.</div>
+    </div>
+    <div class="ref-strip">
+      <div><div class="ref-lbl">Booking Reference</div><div class="ref-code" id="ref-code">QP-0000-00000</div></div>
+      <button class="ref-copy" onclick="copyRef()">Copy</button>
+    </div>
+    <div class="tkt">
+      <div class="tkt-top">
+        <div class="tkt-icon" id="c-icon">🎫</div>
+        <div class="tkt-info">
+          <div class="tkt-type" id="c-type">TICKET</div>
+          <div class="tkt-name" id="c-name2">—</div>
+          <div class="tkt-sub" id="c-sub2">—</div>
+        </div>
+        <div class="tkt-status">✓ Booked</div>
+      </div>
+      <div class="perf"><div class="pc"></div><div class="pd"></div><div class="pc"></div></div>
+      <div class="tkt-grid">
+        <div class="tf"><div class="tf-l">Passenger</div><div class="tf-v" id="c-pax">—</div></div>
+        <div class="tf"><div class="tf-l">Date</div><div class="tf-v" id="c-date">—</div></div>
+        <div class="tf"><div class="tf-l">Tickets</div><div class="tf-v" id="c-qty">—</div></div>
+        <div class="tf"><div class="tf-l">Ref</div><div class="tf-v" id="c-ref">—</div></div>
+        <div class="tf"><div class="tf-l">Collection Point</div><div class="tf-v acc" id="c-colpt">—</div></div>
+        <div class="tf"><div class="tf-l">Collection Time</div><div class="tf-v acc" id="c-coltm">—</div></div>
+        <div class="tf"><div class="tf-l">Queue No.</div><div class="tf-v acc" id="c-qno">—</div></div>
+        <div class="tf"><div class="tf-l">Queue Counter</div><div class="tf-v" id="c-qctr">—</div></div>
+      </div>
+    </div>
+    <div class="cq-grid">
+      <div class="c-card">
+        <div class="cc-t"><div class="cc-ico ic-a">📍</div>Collection Point</div>
+        <div class="cc-loc" id="c-loc">—</div>
+        <div class="cc-det" id="c-venue">—</div>
+        <div class="cc-det" id="c-floor">—</div>
+        <div class="cc-win">⏰ <span id="c-win">—</span></div>
+      </div>
+      <div class="c-card">
+        <div class="cc-t"><div class="cc-ico ic-b">🔢</div>Queue Assignment</div>
+        <div class="q-inner">
+          <div class="q-circle"><div class="q-big" id="c-qbig">—</div><div class="q-ltr">QUEUE</div></div>
+          <div style="width:1.5px;height:52px;background:var(--border);flex-shrink:0;"></div>
+          <div class="q-det">
+            <div class="qd-t" id="c-qctr2">—</div>
+            <div class="qd-s" id="c-qstat">Fetching status...</div>
+          </div>
+          <div class="q-ahead"><span class="qa-n" id="c-ahead">—</span><div class="qa-l">AHEAD</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="timer-card">
+      <div>
+        <div class="t-h">⏱ Time Remaining to Collect</div>
+        <div class="t-digits">
+          <div class="t-u"><span class="t-n" id="t-h">01</span><div class="t-l">Hours</div></div>
+          <div class="t-sep">:</div>
+          <div class="t-u"><span class="t-n" id="t-m">29</span><div class="t-l">Mins</div></div>
+          <div class="t-sep">:</div>
+          <div class="t-u"><span class="t-n" id="t-s">00</span><div class="t-l">Secs</div></div>
+        </div>
+        <div class="tp-wrap"><div class="tp-bar" id="tp-bar"></div></div>
+      </div>
+      <div class="t-note">
+        Tickets not collected within the window are <strong>released to the next passenger</strong>.
+        Arrive at <strong id="t-loc">the counter</strong> with your booking reference.
+      </div>
+    </div>
+    <div class="status-strip">
+      <div class="pdot"></div>
+      <div class="ss-txt">Queue is <strong>Active &amp; Open</strong> — Counters are live. Arrive 10 minutes early.</div>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="bookAnother()" style="padding:12px 24px;">Book Another</button>
+      <button class="btn btn-gold" onclick="window.print()">🖨 Print / Save Ticket</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════ DATA ════════
+var CAT = {
+  movie:{
+    title:'🎬 Now Showing', sub:'Pick a film, then choose your showtime',
+    filters:['All','Action','Sci-Fi','Thriller','Drama','Comedy','Animation'],
+    fkey:'genre', slotLabel:'Showtimes',
+    items:[
+      {id:'m1',e:'🦁',title:'Kingdom of the Wild',meta:'2h 18m · PVR Forum Mall',tags:['Action'],rating:'8.4',badge:'pop',badgeTxt:'Popular',slots:['10:00 AM','1:30 PM','5:00 PM','8:30 PM'],genre:'Action',loc:'Hall 2 · PVR Cinemas, Forum Mall'},
+      {id:'m2',e:'🚀',title:'Stellar Drift',meta:'2h 45m · INOX GVK One',tags:['Sci-Fi'],rating:'8.9',badge:'fast',badgeTxt:'Filling Fast',slots:['11:00 AM','2:30 PM','6:00 PM','9:00 PM'],genre:'Sci-Fi',loc:'IMAX Hall 1 · INOX GVK One'},
+      {id:'m3',e:'💀',title:'The Last Cipher',meta:'2h 05m · Cinepolis',tags:['Thriller'],rating:'8.1',badge:'avail',badgeTxt:'Available',slots:['10:30 AM','4:30 PM','7:30 PM'],genre:'Thriller',loc:'Hall 5 · Cinepolis Manjeera'},
+      {id:'m4',e:'🌸',title:'A Summer in Kyoto',meta:'1h 52m · PVR Forum Mall',tags:['Drama'],rating:'7.8',badge:'avail',badgeTxt:'Available',slots:['11:30 AM','3:00 PM','6:30 PM'],genre:'Drama',loc:'Hall 3 · PVR Cinemas'},
+      {id:'m5',e:'😂',title:'Absolutely Chaotic',meta:'1h 45m · INOX GVK One',tags:['Comedy'],rating:'7.5',badge:'pop',badgeTxt:'Popular',slots:['12:00 PM','3:30 PM','7:00 PM','10:00 PM'],genre:'Comedy',loc:'Hall 4 · INOX GVK One'},
+      {id:'m6',e:'🐉',title:'Dragon Realms',meta:'2h 00m · PVR Forum Mall',tags:['Animation'],rating:'9.0',badge:'fast',badgeTxt:'Filling Fast',slots:['9:30 AM','12:30 PM','3:00 PM','5:30 PM'],genre:'Animation',loc:'4DX Hall · PVR Cinemas'},
+    ]
+  },
+  bus:{
+    title:'🚌 Available Bus Services', sub:'Browse routes and operators — pick your service and departure',
+    filters:['All','Sleeper AC','Volvo','Semi-Sleeper','Seater'],
+    fkey:'tags', slotLabel:'Departures',
+    items:[
+      {id:'b1',e:'🚌',title:'Hyderabad → Vijayawada',meta:'TSRTC Express · ~4h',tags:['Sleeper AC'],rating:'4.5',badge:'avail',badgeTxt:'Seats Available',slots:['06:00 AM','09:30 AM','01:00 PM','06:00 PM','10:00 PM'],loc:'Bay 7 · MGBS Hyderabad'},
+      {id:'b2',e:'🚌',title:'Hyderabad → Bangalore',meta:'VRL Travels · ~8h',tags:['Volvo'],rating:'4.7',badge:'fast',badgeTxt:'Filling Fast',slots:['07:00 PM','08:30 PM','10:30 PM'],loc:'Bay 12 · MGBS Hyderabad'},
+      {id:'b3',e:'🚌',title:'Hyderabad → Chennai',meta:'Orange Travels · ~10h',tags:['Sleeper AC'],rating:'4.3',badge:'avail',badgeTxt:'Available',slots:['06:30 PM','08:30 PM','10:00 PM'],loc:'Bay 5 · MGBS Hyderabad'},
+      {id:'b4',e:'🚌',title:'Hyderabad → Pune',meta:'Pawan Travels · ~9h',tags:['Semi-Sleeper'],rating:'4.2',badge:'pop',badgeTxt:'Popular',slots:['07:30 PM','09:00 PM','11:00 PM'],loc:'Bay 9 · MGBS Hyderabad'},
+      {id:'b5',e:'🚌',title:'Hyderabad → Warangal',meta:'TSRTC Deluxe · ~2.5h',tags:['Seater'],rating:'4.0',badge:'avail',badgeTxt:'Available',slots:['06:00 AM','08:00 AM','10:00 AM','02:00 PM','04:00 PM'],loc:'Bay 3 · MGBS Hyderabad'},
+      {id:'b6',e:'🚌',title:'Hyderabad → Mumbai',meta:'Raj Travels · ~14h',tags:['Volvo'],rating:'4.6',badge:'fast',badgeTxt:'Filling Fast',slots:['05:00 PM','07:00 PM','09:00 PM'],loc:'Bay 15 · MGBS Hyderabad'},
+    ]
+  },
+  train:{
+    title:'🚆 Train Services', sub:'Browse scheduled trains — pick your train and departure',
+    filters:['All','Express','Rajdhani','Shatabdi','Local'],
+    fkey:'tags', slotLabel:'Departures',
+    items:[
+      {id:'t1',e:'🚆',title:'12163 Chennai Express',meta:'Secunderabad → Chennai · 14h',tags:['Express'],rating:'4.6',badge:'avail',badgeTxt:'Seats Available',slots:['06:20 AM'],loc:'Platform 4 · Secunderabad Station'},
+      {id:'t2',e:'🚄',title:'12429 Rajdhani Express',meta:'Secunderabad → Delhi · 26h',tags:['Rajdhani'],rating:'4.8',badge:'fast',badgeTxt:'Filling Fast',slots:['05:45 PM'],loc:'Platform 1 · Kacheguda Station'},
+      {id:'t3',e:'🚆',title:'12701 Hussainsagar Exp',meta:'Hyderabad → Visakhapatnam · 12h',tags:['Express'],rating:'4.4',badge:'avail',badgeTxt:'Available',slots:['08:15 AM'],loc:'Platform 6 · Hyderabad Station'},
+      {id:'t4',e:'🚆',title:'17031 Mumbai Express',meta:'Hyderabad → CSMT · 17h',tags:['Express'],rating:'4.5',badge:'pop',badgeTxt:'Popular',slots:['04:30 PM'],loc:'Platform 3 · Hyderabad Station'},
+      {id:'t5',e:'🚄',title:'12009 Shatabdi Express',meta:'Secunderabad → Vijayawada · 4h',tags:['Shatabdi'],rating:'4.9',badge:'fast',badgeTxt:'Filling Fast',slots:['06:00 AM','03:00 PM'],loc:'Platform 2 · Secunderabad Station'},
+      {id:'t6',e:'🚇',title:'MMTS Local',meta:'Lingampally → Secunderabad · 1.2h',tags:['Local'],rating:'3.9',badge:'avail',badgeTxt:'Available',slots:['07:00 AM','08:30 AM','12:00 PM','05:00 PM'],loc:'Platform 5 · Lingampally Station'},
+    ]
+  },
+  concert:{
+    title:'🎵 Upcoming Events', sub:'Browse live concerts, theatre & cultural events',
+    filters:['All','Music','Theatre','Comedy','Dance','Festival'],
+    fkey:'tags', slotLabel:'Show Times',
+    items:[
+      {id:'c1',e:'🎤',title:'AR Rahman Live',meta:'Hitex Exhibition Centre · 3 hrs',tags:['Music'],rating:'9.5',badge:'fast',badgeTxt:'Selling Fast',slots:['7:00 PM'],loc:'Gate C · Hitex Exhibition Centre'},
+      {id:'c2',e:'🎭',title:'Phantom of the Opera',meta:'Ravindra Bharati · 2.5 hrs',tags:['Theatre'],rating:'9.2',badge:'pop',badgeTxt:'Popular',slots:['6:00 PM','8:30 PM'],loc:'Main Hall · Ravindra Bharati'},
+      {id:'c3',e:'😆',title:'Stand-Up: Zakir Khan',meta:'HICC Novotel · 2 hrs',tags:['Comedy'],rating:'9.0',badge:'fast',badgeTxt:'Selling Fast',slots:['7:30 PM'],loc:'Kohinoor Hall · HICC Novotel'},
+      {id:'c4',e:'💃',title:'Kuchipudi Dance Festival',meta:'Shilpakala Vedika · 3 hrs',tags:['Dance'],rating:'8.7',badge:'avail',badgeTxt:'Available',slots:['5:00 PM','7:30 PM'],loc:'Main Stage · Shilpakala Vedika'},
+      {id:'c5',e:'🎸',title:'Rock Fest Hyderabad',meta:"People's Plaza · 5 hrs",tags:['Music','Festival'],rating:'8.8',badge:'pop',badgeTxt:'Popular',slots:['4:00 PM'],loc:"Main Stage · People's Plaza"},
+      {id:'c6',e:'🎻',title:'Symphony Orchestra Night',meta:'Ravindra Bharati · 2 hrs',tags:['Music'],rating:'9.1',badge:'avail',badgeTxt:'Available',slots:['7:00 PM'],loc:'Auditorium · Ravindra Bharati'},
+    ]
+  },
+  sports:{
+    title:'🏟️ Upcoming Matches', sub:'Browse live sports fixtures — pick your match',
+    filters:['All','Cricket','Football','Kabaddi','Badminton','Basketball'],
+    fkey:'tags', slotLabel:'Match Times',
+    items:[
+      {id:'s1',e:'🏏',title:'SRH vs MI — IPL 2026',meta:'Rajiv Gandhi Stadium · T20',tags:['Cricket'],rating:'9.4',badge:'fast',badgeTxt:'Selling Fast',slots:['7:30 PM'],loc:'Stand B · Rajiv Gandhi Stadium'},
+      {id:'s2',e:'⚽',title:'Hyderabad FC vs Mumbai City',meta:'GMC Balayogi Stadium · ISL',tags:['Football'],rating:'8.8',badge:'pop',badgeTxt:'Popular',slots:['5:00 PM','7:30 PM'],loc:'East Stand · GMC Balayogi Stadium'},
+      {id:'s3',e:'🏏',title:'India vs Australia — ODI',meta:'Rajiv Gandhi Stadium',tags:['Cricket'],rating:'9.8',badge:'fast',badgeTxt:'Selling Fast',slots:['9:30 AM'],loc:'North Stand · Rajiv Gandhi Stadium'},
+      {id:'s4',e:'🤼',title:'Telugu Titans vs U Mumba',meta:'Gachibowli Indoor · PKL',tags:['Kabaddi'],rating:'8.5',badge:'avail',badgeTxt:'Available',slots:['6:00 PM','8:30 PM'],loc:'Court A · Gachibowli Indoor Stadium'},
+      {id:'s5',e:'🏸',title:'All India Badminton Open',meta:'Gopichand Academy',tags:['Badminton'],rating:'8.3',badge:'avail',badgeTxt:'Available',slots:['10:00 AM','2:00 PM'],loc:'Centre Court · Gopichand Academy'},
+      {id:'s6',e:'🏀',title:'Hyderabad Ballers vs Delhi',meta:'HICC Arena · Basketball',tags:['Basketball'],rating:'8.0',badge:'pop',badgeTxt:'Popular',slots:['5:30 PM'],loc:'Main Arena · HICC Sports Complex'},
+    ]
+  },
+  ferry:{
+    title:'⛴️ Ferry & Cruise Services', sub:'Browse sailings — pick your route and departure time',
+    filters:['All','Lake Cruise','River','Sightseeing','Sunset Cruise'],
+    fkey:'tags', slotLabel:'Sailings',
+    items:[
+      {id:'f1',e:'⛵',title:'Hussain Sagar Cruise',meta:'Tank Bund → Buddha Statue · 45 min',tags:['Lake Cruise','Sightseeing'],rating:'4.7',badge:'pop',badgeTxt:'Popular',slots:['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM'],loc:'Pier 1 · Tank Bund Jetty'},
+      {id:'f2',e:'🚢',title:'Sunset Dinner Cruise',meta:'Necklace Road · 2 hrs',tags:['Sunset Cruise'],rating:'4.9',badge:'fast',badgeTxt:'Booking Fast',slots:['6:00 PM','7:00 PM'],loc:'Pier 3 · Necklace Road Jetty'},
+      {id:'f3',e:'⛴️',title:'Nagarjuna Sagar Day Trip',meta:'HYD Departure · Full Day',tags:['River','Sightseeing'],rating:'4.5',badge:'avail',badgeTxt:'Available',slots:['6:30 AM'],loc:'Central Terminal · Hyderabad'},
+      {id:'f4',e:'🛥️',title:'Speed Boat — Buddha Island',meta:'Tank Bund → Island · 20 min',tags:['Sightseeing'],rating:'4.6',badge:'avail',badgeTxt:'Available',slots:['9:30 AM','11:30 AM','2:30 PM','4:30 PM'],loc:'Pier 2 · Tank Bund'},
+      {id:'f5',e:'🚤',title:'Gandipet Lake Sailing',meta:'Gandipet Pier · 1 hr',tags:['Lake Cruise'],rating:'4.3',badge:'pop',badgeTxt:'Popular',slots:['8:00 AM','10:00 AM','12:00 PM','3:00 PM'],loc:'Gandipet Pier · Osman Sagar'},
+      {id:'f6',e:'🛳️',title:'Heritage River Walk Cruise',meta:'Musi River · 1.5 hrs',tags:['River','Sightseeing'],rating:'4.4',badge:'avail',badgeTxt:'Available',slots:['9:00 AM','4:00 PM'],loc:'Heritage Pier · Nayapul'},
+    ]
+  }
+};
+
+var TC = {
+  movie:  {icon:'🎬',label:'Movie Ticket',  col:'Counter 3, Lobby A', venue:'PVR Cinemas, Forum Mall, Hyderabad', floor:'Ground Floor — North Entrance', win:'30 min before show',lim:'15 min',ctr:'Counter 3'},
+  bus:    {icon:'🚌',label:'Bus Ticket',    col:'Bay Counter, MGBS',  venue:'Mahatma Gandhi Bus Station, Hyderabad', floor:'Platform Level — Gate 7', win:'45 min before departure',lim:'20 min',ctr:'Counter B7'},
+  train:  {icon:'🚆',label:'Train Ticket',  col:'Window 4, Hall B',   venue:'Secunderabad Railway Station', floor:'Main Hall — East Wing', win:'60 min before departure',lim:'20 min',ctr:'Window 4'},
+  concert:{icon:'🎵',label:'Event Ticket',  col:'Gate C Desk',        venue:'Hitex Exhibition Centre, Hyderabad', floor:'Gate C — Ground Level', win:'1 hr before show',lim:'15 min',ctr:'Gate C Desk'},
+  sports: {icon:'🏟️',label:'Match Ticket', col:'Turnstile 12, Stand B',venue:'Rajiv Gandhi Stadium, Hyderabad', floor:'Stand B — Main Entrance', win:'90 min before kickoff',lim:'30 min',ctr:'Turnstile 12'},
+  ferry:  {icon:'⛴️',label:'Ferry Ticket', col:'Pier 2 Desk',         venue:'Tank Bund Jetty, Hyderabad', floor:'Lower Deck — Pier 2', win:'30 min before sailing',lim:'15 min',ctr:'Pier 2 Desk'},
+};
+
+// ════════ STATE ════════
+var state = { name:'', email:'', type:null, item:null, slot:null, qnum:0 };
+var curFilter = 'All';
+var timerInterval = null;
+
+function p2(n){ return String(n).padStart(2,'0'); }
+
+// ════════ PAGE SWITCH ════════
+function goto(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ════════ LOGIN ════════
+function doLogin(){
+  var email = document.getElementById('li-email').value.trim();
+  var pass  = document.getElementById('li-pass').value.trim();
+  if(!email || !pass){ alert('Please enter your email and password.'); return; }
+  var raw = email.split('@')[0].replace(/[._]/g,' ');
+  var name = raw.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  if(name.length < 2) name = 'Passenger';
+  state.name  = name;
+  state.email = email;
+  var ini = name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase();
+  ['av1','av2','av3','av4'].forEach(function(id){ document.getElementById(id).textContent = ini; });
+  ['nm1','nm2','nm3','nm4'].forEach(function(id){ document.getElementById(id).textContent = name; });
+  var parts = name.split(' ');
+  document.getElementById('f-first').value = parts[0] || '';
+  document.getElementById('f-last').value  = parts.slice(1).join(' ') || '';
+  document.getElementById('f-email').value = email;
+  document.getElementById('f-date').value  = new Date().toISOString().split('T')[0];
+  goto('select-page');
+}
+
+function doLogout(){
+  state = { name:'', email:'', type:null, item:null, slot:null, qnum:0 };
+  document.getElementById('li-email').value = '';
+  document.getElementById('li-pass').value  = '';
+  document.querySelectorAll('.type-card').forEach(function(c){ c.classList.remove('sel'); });
+  goto('login-page');
+}
+
+// ════════ TYPE SELECT ════════
+var selCard = null;
+function selType(card){
+  if(selCard) selCard.classList.remove('sel');
+  card.classList.add('sel');
+  selCard = card;
+  state.type = card.getAttribute('data-t');
+}
+
+function goToCat(){
+  if(!state.type){ alert('Please select a ticket category first.'); return; }
+  state.item = null;
+  state.slot = null;
+  curFilter = 'All';
+  renderCat();
+  goto('cat-page');
+}
+
+// ════════ CATALOGUE ════════
+function renderCat(){
+  var cat = CAT[state.type];
+  document.getElementById('cat-title').textContent = cat.title;
+  document.getElementById('cat-sub').textContent   = cat.sub;
+
+  // Filters
+  var fb = document.getElementById('filter-bar');
+  fb.innerHTML = cat.filters.map(function(f){
+    return '<div class="fpill' + (f===curFilter?' on':'') + '" onclick="filterCat(\''+f+'\',this)">'+f+'</div>';
+  }).join('');
+
+  // Items
+  var items = cat.items;
+  if(curFilter !== 'All'){
+    items = items.filter(function(it){
+      return it.tags.indexOf(curFilter) !== -1 || it[cat.fkey] === curFilter;
+    });
+  }
+
+  var bc = {avail:'b-avail', fast:'b-fast', pop:'b-pop'};
+  var html = '';
+  items.forEach(function(it){
+    var isSel = state.item && state.item.id === it.id;
+    html += '<div class="ccard'+(isSel?' on':'')+'" onclick="selItem(\''+it.id+'\')"><div class="ccard-badge">✓</div>';
+    html += '<div class="ccard-poster p-'+state.type+'">'+it.e+'</div>';
+    html += '<div class="ccard-body">';
+    html += '<div class="ccard-title">'+it.title+'</div>';
+    html += '<div class="ccard-meta">'+it.meta+'</div>';
+    html += '<div class="ccard-tags">';
+    it.tags.forEach(function(t){ html += '<span class="ctag">'+t+'</span>'; });
+    html += '<span class="crating">★ '+it.rating+'</span>';
+    html += '<span class="cbadge '+(bc[it.badge]||'b-avail')+'">'+it.badgeTxt+'</span>';
+    html += '</div>';
+    html += '<div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--soft);margin-bottom:5px;">'+cat.slotLabel+'</div>';
+    html += '<div class="slot-row">';
+    it.slots.forEach(function(sl){
+      var isSelSlot = isSel && state.slot === sl;
+      html += '<div class="slot'+(isSelSlot?' on':'')+'" onclick="selSlot(event,\''+it.id+'\',\''+sl+'\')">'+sl+'</div>';
+    });
+    html += '</div></div></div>';
+  });
+  document.getElementById('cat-grid').innerHTML = html;
+  updateHint();
+}
+
+function filterCat(f, pill){
+  curFilter = f;
+  document.querySelectorAll('.fpill').forEach(function(p){ p.classList.remove('on'); });
+  pill.classList.add('on');
+  renderCat();
+}
+
+function selItem(id){
+  var cat = CAT[state.type];
+  state.item = cat.items.filter(function(x){ return x.id === id; })[0] || null;
+  state.slot = null;
+  renderCat();
+}
+
+function selSlot(e, id, slot){
+  e.stopPropagation();
+  var cat = CAT[state.type];
+  state.item = cat.items.filter(function(x){ return x.id === id; })[0] || null;
+  state.slot = slot;
+  renderCat();
+}
+
+function updateHint(){
+  var hint = document.getElementById('sel-hint');
+  if(!state.item){
+    hint.textContent = 'Select an option to continue';
+    hint.className = 'hint';
+  } else if(!state.slot){
+    hint.textContent = 'Now pick a time slot';
+    hint.className = 'hint';
+  } else {
+    hint.textContent = state.item.title + ' · ' + state.slot;
+    hint.className = 'hint chosen';
+  }
+}
+
+// ════════ BOOKING FORM ════════
+function goToBook(){
+  if(!state.item){ alert('Please select an option from the catalogue.'); return; }
+  if(!state.slot){ alert('Please pick a time slot.'); return; }
+  var tc = TC[state.type];
+
+  // Strip
+  document.getElementById('sel-strip').innerHTML =
+    '<div class="sel-strip ss-'+state.type+'">' +
+    '<div class="ss-emoji">'+state.item.e+'</div>' +
+    '<div><div class="ss-title">'+state.item.title+'</div>' +
+    '<div class="ss-sub">'+state.item.loc+' · '+state.slot+'</div></div>' +
+    '<button class="chg-btn" onclick="goto(\'cat-page\')">Change</button>' +
+    '</div>';
+
+  // Extra fields
+  document.getElementById('bk-ev-ico').textContent = tc.icon;
+  document.getElementById('bk-ev-lbl').textContent = 'Your Selection';
+  document.getElementById('extra-fields').innerHTML =
+    '<div class="form-row">' +
+    '<div class="ff"><label>Selected Option</label><input type="text" readonly value="'+state.item.title+'"/></div>' +
+    '<div class="ff"><label>Time Slot</label><input type="text" readonly id="f-time" value="'+state.slot+'"/></div>' +
+    '</div>' +
+    '<div class="ff"><label>Location / Service</label><input type="text" readonly value="'+state.item.loc+'"/></div>' +
+    '<div class="ff"><label>Seat / Class Preference</label>' +
+    '<select><option>No Preference</option><option>Premium / First Class</option><option>Standard</option><option>Economy</option></select>' +
+    '</div>';
+
+  // Summary
+  document.getElementById('sum-ico').textContent = tc.icon;
+  document.getElementById('sum-ttl').textContent = tc.label;
+  document.getElementById('sum-sb').textContent  = state.item.title + ' · ' + state.slot;
+  document.getElementById('sum-col').textContent = tc.col;
+  document.getElementById('sum-win').textContent = tc.win;
+  document.getElementById('sum-lim').textContent = tc.lim;
+  document.getElementById('sum-ctr').textContent = tc.ctr;
+
+  var qn = Math.floor(Math.random()*30) + 5;
+  state.qnum = qn;
+  document.getElementById('sum-qnum').textContent = '#—';
+  setTimeout(function(){ document.getElementById('sum-qnum').textContent = '#' + qn; }, 500);
+
+  goto('booking-page');
+}
+
+// ════════ SUBMIT ════════
+function submitBooking(){
+  var first = document.getElementById('f-first').value.trim();
+  if(!first){ alert('Please enter your first name.'); return; }
+  var last     = document.getElementById('f-last').value.trim();
+  var fullName = (first + ' ' + last).trim();
+  var tc       = TC[state.type];
+  var rawDate  = document.getElementById('f-date').value;
+  var qty      = document.getElementById('f-qty').value;
+  var timeVal  = document.getElementById('f-time') ? document.getElementById('f-time').value : state.slot;
+  var dateObj  = rawDate ? new Date(rawDate + 'T12:00:00') : new Date();
+  var fmtDate  = dateObj.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  var ref      = 'QP-' + new Date().getFullYear() + '-' + (Math.floor(Math.random()*90000)+10000);
+  var ahead    = Math.max(1, state.qnum - Math.floor(Math.random()*4) - 1);
+  var serving  = Math.max(1, state.qnum - ahead - 2);
+
+  // Populate confirm page
+  document.getElementById('ref-code').textContent = ref;
+  document.getElementById('c-icon').textContent   = tc.icon;
+  document.getElementById('c-type').textContent   = tc.label.toUpperCase();
+  document.getElementById('c-name2').textContent  = state.item.title;
+  document.getElementById('c-sub2').textContent   = state.item.loc + ' · ' + qty + (qty=='1'?' Ticket':' Tickets');
+  document.getElementById('c-pax').textContent    = fullName;
+  document.getElementById('c-date').textContent   = fmtDate;
+  document.getElementById('c-qty').textContent    = qty + (qty=='1'?' Ticket':' Tickets');
+  document.getElementById('c-ref').textContent    = ref;
+  document.getElementById('c-colpt').textContent  = tc.col;
+  document.getElementById('c-coltm').textContent  = timeVal;
+  document.getElementById('c-qno').textContent    = '#' + state.qnum;
+  document.getElementById('c-qctr').textContent   = tc.ctr;
+  document.getElementById('c-loc').textContent    = tc.col;
+  document.getElementById('c-venue').textContent  = tc.venue;
+  document.getElementById('c-floor').textContent  = tc.floor;
+  document.getElementById('c-win').textContent    = tc.win;
+  document.getElementById('c-qbig').textContent   = '#' + state.qnum;
+  document.getElementById('c-qctr2').textContent  = tc.ctr;
+  document.getElementById('c-qstat').innerHTML    = 'Currently serving: #' + serving + '<br>Est. wait: ~' + (ahead*2) + ' min';
+  document.getElementById('c-ahead').textContent  = ahead;
+  document.getElementById('t-loc').textContent    = tc.ctr;
+
+  goto('confirm-page');
+  startTimer();
+}
+
+// ════════ TIMER ════════
+var tSecs = 5400, tFull = 5400;
+function startTimer(){
+  tSecs = 5400; tFull = 5400;
+  if(timerInterval) clearInterval(timerInterval);
+  document.getElementById('tp-bar').style.width = '100%';
+  timerInterval = setInterval(function(){
+    if(tSecs <= 0){ clearInterval(timerInterval); return; }
+    tSecs--;
+    var h = Math.floor(tSecs/3600);
+    var m = Math.floor((tSecs%3600)/60);
+    var s = tSecs%60;
+    document.getElementById('t-h').textContent = p2(h);
+    document.getElementById('t-m').textContent = p2(m);
+    document.getElementById('t-s').textContent = p2(s);
+    document.getElementById('tp-bar').style.width = (tSecs/tFull*100) + '%';
+  }, 1000);
+}
+
+function copyRef(){
+  var code = document.getElementById('ref-code').textContent;
+  navigator.clipboard.writeText(code).then(function(){
+    var b = document.querySelector('.ref-copy');
+    b.textContent = 'Copied!';
+    setTimeout(function(){ b.textContent = 'Copy'; }, 2000);
+  });
+}
+
+function bookAnother(){
+  state.type = null; state.item = null; state.slot = null; state.qnum = 0;
+  selCard = null; curFilter = 'All';
+  document.querySelectorAll('.type-card').forEach(function(c){ c.classList.remove('sel'); });
+  goto('select-page');
+}
+
+// Enter key on login
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    var lp = document.getElementById('login-page');
+    if(lp && lp.classList.contains('active')) doLogin();
+  }
+});
+</script>
+</body>
+</html>
